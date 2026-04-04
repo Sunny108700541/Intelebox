@@ -1,0 +1,7 @@
+node_modules/
+build/
+.env
+dist/
+coverage/
+*.log
+.DS_Store
