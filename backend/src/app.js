@@ -26,7 +26,7 @@ class App {
     this.app = express();
     this.server = http.createServer(this.app);
     this.io = new Server(this.server, {
-      cors: { origin: process.env.CLIENT_URL || 'http://localhost:3000', methods: ['GET', 'POST'] },
+      cors: { origin: 'https://intelebox.vercel.app/' || 'http://localhost:3000', methods: ['GET', 'POST'] },
     });
     this.port = process.env.PORT || 5000;
   }
