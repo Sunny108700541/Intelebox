@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
-const api = axios.create({ baseURL: BASE_URL, withCredentials: false });
+const api = axios.create({ baseURL: BASE_URL, withCredentials: true });
 
 // Attach access token to every request EXCEPT public auth endpoints
 const PUBLIC_PATHS = ['/auth/register', '/auth/login', '/auth/refresh-token'];
