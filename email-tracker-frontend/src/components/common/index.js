@@ -2,13 +2,19 @@ import React from 'react';
 import { cn } from '../../utils/helpers';
 
 /* ── Button ──────────────────────────────────────────────────────────────────── */
-export const Button = ({ variant = 'primary', size = 'md', loading, children, className, ...props }) => {
+export const Button = ({ variant = 'primary', size = 'md', loading, children, className, style, ...props }) => {
   const base = 'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 rounded-md disabled:opacity-40 disabled:cursor-not-allowed';
   const variants = {
-    primary:  'bg-[var(--cyan)] text-white hover:brightness-110 active:scale-95',
-    secondary:'bg-[var(--bg-elevated)] text-white border border-[var(--border-light)] hover:bg-[var(--bg-hover)]',
-    ghost:    'text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-hover)]',
-    danger:   'bg-[var(--red-dim)] text-[var(--red)] border border-[var(--red)] border-opacity-30 hover:bg-[var(--red)] hover:text-white',
+    primary:  'bg-[var(--cyan)] hover:brightness-110 active:scale-95',
+    secondary:'bg-[var(--bg-elevated)] border border-[var(--border-light)] hover:bg-[var(--bg-hover)]',
+    ghost:    'hover:bg-[var(--bg-hover)]',
+    danger:   'bg-[var(--red-dim)] border border-[var(--red)] border-opacity-30 hover:bg-[var(--red)] hover:text-white',
+  };
+  const textColors = {
+    primary: '#ffffff',
+    secondary: '#ffffff',
+    ghost: 'var(--text-secondary)',
+    danger: 'var(--red)',
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-xs',
@@ -16,7 +22,12 @@ export const Button = ({ variant = 'primary', size = 'md', loading, children, cl
     lg: 'px-6 py-3 text-base',
   };
   return (
-    <button className={cn(base, variants[variant], sizes[size], className)} disabled={loading || props.disabled} {...props}>
+    <button 
+      className={cn(base, variants[variant], sizes[size], className)} 
+      style={{ color: textColors[variant] || '#ffffff', ...style }}
+      disabled={loading || props.disabled} 
+      {...props}
+    >
       {loading && <Spinner size="sm" />}
       {children}
     </button>
