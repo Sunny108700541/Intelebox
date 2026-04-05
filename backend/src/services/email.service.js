@@ -10,11 +10,8 @@ class EmailService {
   constructor() {
     this.transporter = nodemailer.createTransport({
       host: 'smtp.gmail.com',
-      port: 587,
-      secure:false,
-      logger: true,
-      debug: true,
-      requireTLS:true,
+      port: 465,
+      secure:true,
       auth: {
         user: 'sunnysinghchauhan082@gmail.com',
         pass: 'squntdprzrbpdwnb',
