@@ -1,6 +1,5 @@
 'use strict';
 
-const nodemailer = require('nodemailer');
 const { v4: uuidv4 } = require('uuid');
 const cheerio = require('cheerio');
 const Email = require('../models/Email');
@@ -8,15 +7,7 @@ const User = require('../models/User');
 
 class EmailService {
   constructor() {
-    this.transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure:true,
-      auth: {
-        user: 'sunnysinghchauhan082@gmail.com',
-        pass: 'squntdprzrbpdwnb',
-      },
-    });
+    // We now use Brevo API via HTTPS directly.
   }
 
   _generateTrackingId() {
@@ -27,10 +18,6 @@ class EmailService {
     return uuidv4().replace(/-/g, '').slice(0, 12);
   }
 
-  /**
-   * Rewrites all <a href> links in the HTML to tracked redirect URLs.
-   * Returns the modified HTML and an array of tracked link objects.
-   */
   _injectTracking(htmlBody, trackingId) {
     const $ = cheerio.load(htmlBody, { xmlMode: false });
     const trackedLinks = [];
@@ -43,11 +30,9 @@ class EmailService {
       const linkId = this._generateLinkId();
       const trackingUrl = `${baseUrl}/api/track/click/${trackingId}/${linkId}`;
       $(el).attr('href', trackingUrl);
-
       trackedLinks.push({ linkId, originalUrl, clickCount: 0 });
     });
 
-    // Inject tracking pixel as the last element before </body>
     const pixelUrl = `${baseUrl}/api/track/open/${trackingId}`;
     const pixelHtml = `<img src="${pixelUrl}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;margin:0;padding:0;" />`;
     $('body').append(pixelHtml);
@@ -66,7 +51,6 @@ class EmailService {
       trackedLinks.forEach(l => console.log(`   * ${l.linkId} -> ${l.originalUrl}`));
     }
 
-    // Save email record first (before sending, so we have it even if SMTP fails)
     const emailRecord = await Email.create({
       trackingId,
       userId,
@@ -82,24 +66,51 @@ class EmailService {
     await User.findByIdAndUpdate(userId, { $inc: { emailsCount: 1 } });
 
     try {
-      await this.transporter.sendMail({
-        from: `"EmailTracker" <${process.env.SMTP_USER}>`, // Gmail requires the authenticated address
-        to: recipientName ? `"${recipientName}" <${recipientEmail}>` : recipientEmail,
-        replyTo: senderEmail, // Replies should go to the actual sender
-        subject,
-        html: modifiedHtml,
+      const apiKey = process.env.BREVO_API_KEY || process.env.SMTP_PASS;
+      
+      const payload = {
+        sender: {
+          name: "Team Intelebox",
+          email: "sunnysinghchauhan082@gmail.com"
+        },
+        to: [
+          {
+            email: recipientEmail,
+            name: recipientName || recipientEmail
+          }
+        ],
+        replyTo: {
+          email: senderEmail
+        },
+        subject: subject,
+        htmlContent: modifiedHtml,
         headers: {
           'X-Tracking-ID': trackingId,
+        }
+      };
+
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'accept': 'application/json',
+          'api-key': apiKey,
+          'content-type': 'application/json'
         },
+        body: JSON.stringify(payload)
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(`Brevo API Error: ${JSON.stringify(errorData)}`);
+      }
 
       await Email.findByIdAndUpdate(emailRecord._id, { status: 'delivered' });
       emailRecord.status = 'delivered';
-    } catch (smtpError) {
+    } catch (apiError) {
       await Email.findByIdAndUpdate(emailRecord._id, { status: 'failed' });
       emailRecord.status = 'failed';
-      console.error('SMTP send error:', smtpError.message);
-      throw smtpError;
+      console.error('Brevo API send error:', apiError.message);
+      throw apiError;
     }
 
     return { email: emailRecord, trackingId };
