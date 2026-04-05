@@ -5,9 +5,9 @@ import { cn } from '../../utils/helpers';
 export const Button = ({ variant = 'primary', size = 'md', loading, children, className, ...props }) => {
   const base = 'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 rounded-md disabled:opacity-40 disabled:cursor-not-allowed';
   const variants = {
-    primary:  'bg-[var(--cyan)] text-[#0a0a0f] hover:brightness-110 active:scale-95',
-    secondary:'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-light)] hover:bg-[var(--bg-hover)]',
-    ghost:    'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
+    primary:  'bg-[var(--cyan)] text-white hover:brightness-110 active:scale-95',
+    secondary:'bg-[var(--bg-elevated)] text-white border border-[var(--border-light)] hover:bg-[var(--bg-hover)]',
+    ghost:    'text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-hover)]',
     danger:   'bg-[var(--red-dim)] text-[var(--red)] border border-[var(--red)] border-opacity-30 hover:bg-[var(--red)] hover:text-white',
   };
   const sizes = {

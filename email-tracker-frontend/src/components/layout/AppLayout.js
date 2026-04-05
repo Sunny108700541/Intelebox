@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
+import { useMediaQuery } from '../../hooks';
 
 const NAV = [
   { path: '/dashboard',   label: 'Dashboard',    icon: '◈' },
@@ -16,8 +17,41 @@ export const Sidebar = () => {
   const { unreadCount, markAllRead } = useNotifications();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   const handleLogout = async () => { await logout(); navigate('/login'); };
+
+  if (isMobile) {
+    return (
+      <nav style={{
+        position: 'fixed', bottom: 0, left: 0, right: 0,
+        height: 60, background: 'var(--bg-surface)',
+        borderTop: '1px solid var(--border)',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-around',
+        zIndex: 1000, padding: '0 8px',
+      }}>
+        {NAV.map((item) => (
+          <NavLink key={item.path} to={item.path} style={({ isActive }) => ({
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            color: isActive ? 'var(--cyan)' : 'var(--text-secondary)',
+            fontSize: '0.65rem', textDecoration: 'none', position: 'relative',
+            width: '20%', height: '100%',
+          })}>
+            <span style={{ fontSize: '1.2rem', marginBottom: 2 }}>{item.icon}</span>
+            <span style={{ fontWeight: 500 }}>{item.label}</span>
+            {item.path === '/analytics' && unreadCount > 0 && (
+              <span style={{
+                position: 'absolute', top: 4, right: '15%',
+                background: 'var(--cyan)', color: '#0a0a0f',
+                fontSize: '0.5rem', fontFamily: 'var(--font-mono)', fontWeight: 700,
+                padding: '1px 4px', borderRadius: 10,
+              }}>{unreadCount > 99 ? '99+' : unreadCount}</span>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+    );
+  }
 
   return (
     <nav style={{
@@ -113,11 +147,14 @@ export const Sidebar = () => {
   );
 };
 
-export const AppLayout = ({ children }) => (
-  <div style={{ display: 'flex', minHeight: '100vh' }}>
-    <Sidebar />
-    <main style={{ flex: 1, overflow: 'auto', background: 'var(--bg-base)' }}>
-      {children}
-    </main>
-  </div>
-);
+export const AppLayout = ({ children }) => {
+  const isMobile = useMediaQuery('(max-width: 768px)');
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', flexDirection: isMobile ? 'column' : 'row' }}>
+      <Sidebar />
+      <main style={{ flex: 1, overflow: 'auto', background: 'var(--bg-base)', paddingBottom: isMobile ? 60 : 0 }}>
+        {children}
+      </main>
+    </div>
+  );
+};

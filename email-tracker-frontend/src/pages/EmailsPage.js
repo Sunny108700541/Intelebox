@@ -4,17 +4,17 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card, Badge, Skeleton, EmptyState, Button, Input } from '../components/common';
 import { emailsAPI } from '../services/api';
-import { useDebounce, usePagination } from '../hooks';
+import { useDebounce, usePagination, useMediaQuery } from '../hooks';
 import { timeAgo, statusColor, pct } from '../utils/helpers';
 import toast from 'react-hot-toast';
 
 const statusVariant = { delivered: 'green', sent: 'cyan', failed: 'red', bounced: 'amber' };
 
-const EmailCard = ({ email, onDelete, onClick }) => (
+const EmailCard = ({ email, onDelete, onClick, isMobile }) => (
   <div onClick={() => onClick(email._id)} style={{
     padding: '16px 20px',
     borderBottom: '1px solid var(--border)',
-    display: 'flex', alignItems: 'center', gap: 16,
+    display: 'flex', flexWrap: isMobile ? 'wrap' : 'nowrap', alignItems: isMobile ? 'flex-start' : 'center', gap: 16,
     cursor: 'pointer', transition: 'background 120ms',
   }}
     onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-hover)'}
@@ -52,7 +52,7 @@ const EmailCard = ({ email, onDelete, onClick }) => (
     </div>
 
     {/* Time + delete */}
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6, flexShrink: 0 }}>
+    <div style={{ display: 'flex', flexDirection: isMobile ? 'row' : 'column', alignItems: isMobile ? 'center' : 'flex-end', justifyContent: isMobile ? 'space-between' : 'flex-start', gap: 6, flexShrink: 0, width: isMobile ? '100%' : 'auto', marginTop: isMobile ? 8 : 0 }}>
       <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{timeAgo(email.createdAt)}</span>
       <button onClick={(e) => { e.stopPropagation(); onDelete(email._id); }} style={{
         fontSize: '0.65rem', color: 'var(--text-muted)', background: 'none', border: 'none',
@@ -69,6 +69,7 @@ const EmailCard = ({ email, onDelete, onClick }) => (
 
 export const EmailsPage = () => {
   const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [emails, setEmails] = useState([]);
@@ -112,18 +113,18 @@ export const EmailsPage = () => {
         subtitle={`${pagination.total} tracked emails`}
         actions={<Button onClick={() => navigate('/compose')} size="sm">+ Compose</Button>}
       />
-      <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ padding: isMobile ? '16px' : '24px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {/* Filters */}
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <div style={{ flex: 1, maxWidth: 360 }}>
+        <div style={{ display: 'flex', gap: 12, alignItems: isMobile ? 'stretch' : 'center', flexDirection: isMobile ? 'column' : 'row' }}>
+          <div style={{ flex: 1, maxWidth: isMobile ? '100%' : 360 }}>
             <Input
               placeholder="Search subject or recipient…"
               value={search}
               onChange={(e) => { setSearch(e.target.value); pagination.reset(); }}
             />
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, overflowX: isMobile ? 'auto' : 'visible', paddingBottom: isMobile ? 4 : 0 }}>
             {STATUSES.map((s) => (
               <button key={s} onClick={() => { setStatusFilter(s); pagination.reset(); }} style={{
                 padding: '7px 14px', borderRadius: 'var(--radius-md)',
@@ -155,7 +156,7 @@ export const EmailsPage = () => {
             />
           ) : (
             emails.map((email) => (
-              <EmailCard key={email._id} email={email} onDelete={handleDelete} onClick={(id) => navigate(`/emails/${id}`)} />
+              <EmailCard key={email._id} email={email} onDelete={handleDelete} onClick={(id) => navigate(`/emails/${id}`)} isMobile={isMobile} />
             ))
           )}
         </Card>

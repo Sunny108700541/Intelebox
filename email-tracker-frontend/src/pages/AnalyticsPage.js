@@ -8,7 +8,7 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card, StatCard, Skeleton } from '../components/common';
 import { analyticsAPI } from '../services/api';
-import { useAsync } from '../hooks';
+import { useAsync, useMediaQuery } from '../hooks';
 import { pct } from '../utils/helpers';
 
 const ChartTooltip = ({ active, payload, label }) => {
@@ -24,6 +24,7 @@ const ChartTooltip = ({ active, payload, label }) => {
 export const AnalyticsPage = () => {
   const fetchSummary = useCallback(() => analyticsAPI.summary().then((r) => r.data.data), []);
   const fetchHours   = useCallback(() => analyticsAPI.opensByHour().then((r) => r.data.data), []);
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   const { data: summary, loading: sLoading } = useAsync(fetchSummary);
   const { data: hours,   loading: hLoading } = useAsync(fetchHours);
@@ -58,10 +59,10 @@ export const AnalyticsPage = () => {
   return (
     <AppLayout>
       <PageHeader title="Analytics" subtitle="Aggregate performance across all tracked emails (last 30 days)" />
-      <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ padding: isMobile ? '16px' : '24px 32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
 
         {/* Summary Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(5, 1fr)', gap: 16 }}>
           {sLoading ? Array(5).fill(0).map((_, i) => <Skeleton key={i} height={90} />) : (
             <>
               <StatCard label="Emails Sent"        value={summary?.totalEmails ?? 0}        icon="✉" />
@@ -74,7 +75,7 @@ export const AnalyticsPage = () => {
         </div>
 
         {/* Charts Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '3fr 2fr', gap: 20 }}>
           {/* Opens by Hour Bar Chart */}
           <Card style={{ padding: '20px 24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
@@ -129,7 +130,7 @@ export const AnalyticsPage = () => {
 
         {/* Insight Cards */}
         {!sLoading && summary && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: 16 }}>
             {[
               {
                 title: 'Click-to-Open Rate',
@@ -160,9 +161,9 @@ export const AnalyticsPage = () => {
         )}
 
         {/* Tips */}
-        <Card style={{ padding: '20px 24px', borderColor: 'var(--border-accent)' }}>
+        <Card style={{ padding: isMobile ? '16px' : '20px 24px', borderColor: 'var(--border-accent)' }}>
           <p style={{ fontSize: '0.68rem', fontFamily: 'var(--font-mono)', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--cyan)', marginBottom: 14 }}>💡 Optimisation Tips</p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 16 }}>
             {[
               { tip: 'Send during peak hours', detail: peakHour.opens > 0 ? `Your recipients engage most at ${peakHour.hour}` : 'Collect more data to see patterns' },
               { tip: 'Keep subject lines short', detail: 'Emails with subjects under 50 characters see 12% higher open rates' },

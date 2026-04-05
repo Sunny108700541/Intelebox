@@ -5,6 +5,7 @@ import { Card, Button, Input, Divider, Badge } from '../components/common';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import { useMediaQuery } from '../hooks';
 
 const Section = ({ title, children }) => (
   <Card style={{ padding: '24px' }}>
@@ -22,6 +23,7 @@ const InfoRow = ({ label, value, mono }) => (
 
 export const SettingsPage = () => {
   const { user } = useAuth();
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const [pwForm, setPwForm]   = useState({ currentPassword: '', newPassword: '', confirm: '' });
   const [pwErrors, setPwErrors] = useState({});
   const [pwLoading, setPwLoading] = useState(false);
@@ -52,7 +54,7 @@ export const SettingsPage = () => {
   return (
     <AppLayout>
       <PageHeader title="Settings" subtitle="Manage your account and preferences" />
-      <div style={{ padding: '24px 32px', maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ padding: isMobile ? '16px' : '24px 32px', maxWidth: 680, display: 'flex', flexDirection: 'column', gap: 20 }}>
 
         {/* Profile */}
         <Section title="Account">

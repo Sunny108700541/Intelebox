@@ -7,7 +7,7 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { PageHeader } from '../components/layout/PageHeader';
 import { StatCard, Card, Skeleton, Badge } from '../components/common';
 import { analyticsAPI, emailsAPI } from '../services/api';
-import { useAsync } from '../hooks';
+import { useAsync, useMediaQuery } from '../hooks';
 import { timeAgo, statusColor, pct } from '../utils/helpers';
 import { useNavigate } from 'react-router-dom';
 
@@ -60,6 +60,7 @@ const RecentEmailRow = ({ email, onClick }) => (
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   const fetchSummary = useCallback(() => analyticsAPI.summary().then((r) => r.data.data), []);
   const fetchHours   = useCallback(() => analyticsAPI.opensByHour().then((r) => r.data.data), []);
@@ -91,9 +92,9 @@ export const DashboardPage = () => {
         }
       />
 
-      <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ padding: isMobile ? '16px' : '24px 32px', display: 'flex', flexDirection: 'column', gap: 24 }}>
         {/* Stats Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, 1fr)', gap: 16 }}>
           {sLoading ? (
             Array(4).fill(0).map((_, i) => (
               <Card key={i} style={{ padding: '20px 24px' }}>
@@ -112,7 +113,7 @@ export const DashboardPage = () => {
         </div>
 
         {/* Charts Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '2fr 1fr', gap: 16 }}>
           {/* Hourly Opens */}
           <Card style={{ padding: '20px 24px' }}>
             <p style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 16 }}>Opens by Hour (Last 30 Days)</p>

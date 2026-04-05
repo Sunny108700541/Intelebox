@@ -5,6 +5,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { Card, Button, Input, Textarea } from '../components/common';
 import { emailsAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import { useMediaQuery } from '../hooks';
 
 const TEMPLATES = [
   { label: 'Follow Up',     subject: 'Following up on our conversation',      body: '<p>Hi {{name}},</p><p>I wanted to follow up on our recent conversation. Please let me know if you have any questions.</p><p>Best,<br/>{{sender}}</p>' },
@@ -14,6 +15,7 @@ const TEMPLATES = [
 
 export const ComposePage = () => {
   const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const [form, setForm] = useState({ to: '', toName: '', subject: '', htmlBody: '', tags: '' });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -53,7 +55,7 @@ export const ComposePage = () => {
         title="Compose Email"
         subtitle="Send a tracked email — pixel and link tracking injected automatically"
       />
-      <div style={{ padding: '24px 32px', maxWidth: 800, display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ padding: isMobile ? '16px' : '24px 32px', maxWidth: 800, display: 'flex', flexDirection: 'column', gap: 20 }}>
 
         {/* Templates */}
         <Card style={{ padding: '16px 20px' }}>
@@ -75,9 +77,9 @@ export const ComposePage = () => {
         </Card>
 
         {/* Form */}
-        <Card style={{ padding: '24px' }}>
+        <Card style={{ padding: isMobile ? '16px' : '24px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16 }}>
               <Input label="To (Email) *" type="email" value={form.to} onChange={set('to')} error={errors.to} placeholder="recipient@example.com" />
               <Input label="To (Name)" value={form.toName} onChange={set('toName')} placeholder="Alice Smith" />
             </div>
@@ -121,7 +123,7 @@ export const ComposePage = () => {
             </div>
 
             {/* Actions */}
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', paddingTop: 4 }}>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', paddingTop: 4, flexDirection: isMobile ? 'column-reverse' : 'row' }}>
               <Button variant="secondary" onClick={() => navigate('/emails')}>Cancel</Button>
               <Button loading={loading} onClick={handleSend} style={{ minWidth: 120, fontFamily: 'var(--font-mono)', letterSpacing: '0.05em' }}>
                 Send Email ✉

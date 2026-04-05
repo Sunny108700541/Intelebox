@@ -79,3 +79,33 @@ export const usePagination = (initialLimit = 20) => {
 
   return { page, limit, total, setTotal, pages, hasNext, hasPrev, nextPage, prevPage, goToPage, reset };
 };
+
+// ── useMediaQuery ─────────────────────────────────────────────────────────────
+export const useMediaQuery = (query) => {
+  const [matches, setMatches] = useState(false);
+
+  useEffect(() => {
+    const mediaQueryList = window.matchMedia(query);
+    const documentChangeHandler = () => setMatches(mediaQueryList.matches);
+    
+    // Set initial value
+    setMatches(mediaQueryList.matches);
+
+    // Listen for changes
+    if (mediaQueryList.addListener) {
+      mediaQueryList.addListener(documentChangeHandler);
+    } else {
+      mediaQueryList.addEventListener('change', documentChangeHandler);
+    }
+    
+    return () => {
+      if (mediaQueryList.removeListener) {
+        mediaQueryList.removeListener(documentChangeHandler);
+      } else {
+        mediaQueryList.removeEventListener('change', documentChangeHandler);
+      }
+    };
+  }, [query]);
+
+  return matches;
+};

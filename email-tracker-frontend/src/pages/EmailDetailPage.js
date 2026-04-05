@@ -8,7 +8,7 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Card, Badge, Skeleton, EmptyState, Button, StatCard } from '../components/common';
 import { analyticsAPI, emailsAPI } from '../services/api';
-import { useAsync } from '../hooks';
+import { useAsync, useMediaQuery } from '../hooks';
 import { timeAgo, formatDateTime, statusColor, truncateUrl, deviceIcon } from '../utils/helpers';
 import toast from 'react-hot-toast';
 
@@ -76,6 +76,7 @@ const ChartTooltip = ({ active, payload, label }) => {
 export const EmailDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   const fetchDetail   = useCallback(() => analyticsAPI.email(id).then((r) => r.data.data), [id]);
   const fetchTimeline = useCallback(() => analyticsAPI.timeline(id).then((r) => r.data.data), [id]);
@@ -113,9 +114,9 @@ export const EmailDetailPage = () => {
     return (
       <AppLayout>
         <PageHeader title="Email Detail" />
-        <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ padding: isMobile ? '16px' : '24px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
           <Skeleton height={80} />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>{Array(4).fill(0).map((_, i) => <Skeleton key={i} height={90} />)}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4,1fr)', gap: 16 }}>{Array(4).fill(0).map((_, i) => <Skeleton key={i} height={90} />)}</div>
         </div>
       </AppLayout>
     );
@@ -142,7 +143,7 @@ export const EmailDetailPage = () => {
           </div>
         }
       />
-      <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ padding: isMobile ? '16px' : '24px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
 
         {/* Email meta */}
         <Card style={{ padding: '20px 24px' }}>
@@ -177,7 +178,7 @@ export const EmailDetailPage = () => {
         </Card>
 
         {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 16 }}>
           <StatCard label="Total Opens"  value={email.openCount}  accent="var(--cyan)"  icon="👁" />
           <StatCard label="Total Clicks" value={email.clickCount} accent="var(--amber)" icon="🔗" />
           <StatCard label="Tracked Links" value={email.trackedLinks?.length || 0} icon="🔗" />
@@ -205,7 +206,7 @@ export const EmailDetailPage = () => {
           </Card>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '2fr 1fr', gap: 20 }}>
           {/* Event Log */}
           <Card style={{ padding: '20px 24px' }}>
             <p style={{ fontSize: '0.68rem', fontFamily: 'var(--font-mono)', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 12 }}>
