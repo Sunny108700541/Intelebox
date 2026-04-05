@@ -12,7 +12,7 @@ class EmailService {
       host: 'smtp.gmail.com',
       port: 587,
       secure:'false',
-      requireTLS:'true'
+      requireTLS:'true',
       auth: {
         user: 'sunnysinghchauhan082@gmail.com',
         pass: 'squntdprzrbpdwnb',
