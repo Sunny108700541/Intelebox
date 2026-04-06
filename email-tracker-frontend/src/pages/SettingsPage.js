@@ -94,11 +94,6 @@ export const SettingsPage = () => {
 
         {/* Privacy */}
         <Section title="Privacy & Compliance">
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-            EmailTracker uses a 1×1 invisible tracking pixel and link rewriting to measure email engagement. 
-            Recipient IP addresses are used solely for approximate geo-location and are not sold or shared with third parties. 
-            Email content is never stored — only metadata and event logs.
-          </p>
           <div style={{ padding: '12px 16px', background: 'var(--cyan-dim)', border: '1px solid rgba(0,225,200,0.2)', borderRadius: 'var(--radius-md)', fontSize: '0.78rem', color: 'var(--cyan)', fontFamily: 'var(--font-mono)' }}>
             ✓ GDPR-aware design — contact support to request data export or deletion
           </div>
@@ -110,16 +105,6 @@ export const SettingsPage = () => {
           </div>
         </Section>
 
-        {/* API Info */}
-        <Section title="API">
-          <div style={{ padding: '16px', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
-            <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginBottom: 8 }}>BASE URL</p>
-            <p style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--cyan)' }}>{process.env.REACT_APP_API_URL || 'http://localhost:5000/api'}</p>
-          </div>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            Access the REST API directly using your JWT token from login. See the LLD documentation for full API reference.
-          </p>
-        </Section>
       </div>
     </AppLayout>
   );

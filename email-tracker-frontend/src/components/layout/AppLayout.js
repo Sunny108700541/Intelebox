@@ -35,7 +35,7 @@ export const Sidebar = () => {
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             color: isActive ? 'var(--cyan)' : 'var(--text-secondary)',
             fontSize: '0.65rem', textDecoration: 'none', position: 'relative',
-            width: '20%', height: '100%',
+            flex: 1, height: '100%',
           })}>
             <span style={{ fontSize: '1.2rem', marginBottom: 2 }}>{item.icon}</span>
             <span style={{ fontWeight: 500 }}>{item.label}</span>
@@ -49,6 +49,15 @@ export const Sidebar = () => {
             )}
           </NavLink>
         ))}
+        <button onClick={handleLogout} style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            color: 'var(--red)', background: 'none', border: 'none',
+            fontSize: '0.65rem', position: 'relative', flex: 1, height: '100%', cursor: 'pointer',
+            padding: 0,
+        }}>
+            <span style={{ fontSize: '1.2rem', marginBottom: 2 }}>⏻</span>
+            <span style={{ fontWeight: 500 }}>Logout</span>
+        </button>
       </nav>
     );
   }
