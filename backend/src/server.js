@@ -5,7 +5,7 @@ const App = require('./app');
 
 const app = new App();
 
-app.get("/health", (req, res) => {
+App.get("/health", (req, res) => {
     res.send("Working");
 });
 
